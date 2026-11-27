@@ -6,15 +6,14 @@ My workspace and portfolio for the **Eduperia AI Engineering Academy**.
 
 - **Name:** Muhterem Hoser
 - **Academy:** Eduperia AI Engineering Academy
-- **Program:** 9-month, project-based program (Learn → Build → Review → Apply)
+- **Program:** 9-month, project-based program
 - **Current session:** Session 01 — Introduction to AI Engineering
 - **Assignment:** Assignment 01 — AI Engineering Workspace Setup
 
 ## About this repository
 
 This repository contains my work for the academy. Each session has its own folder.
-Session 01 sets up the development environment (Python, Git, VS Code, GitHub)
-and runs a first Python program.
+Session 01 sets up the development environment and runs a first Python program.
 
 ```
 ai-engineering-academy/
@@ -28,7 +27,7 @@ ai-engineering-academy/
 
 - Python 3.11 or newer
 - Git
-- VS Code with the Python and Pylance extensions (recommended)
+- VS Code with the Python
 
 Check your versions:
 
@@ -48,16 +47,7 @@ On Windows, use `python --version` or `py --version`.
    cd ai-engineering-academy
    ```
 
-2. (Optional) Create and activate a virtual environment. The program uses only
-   the Python standard library, so no packages need to be installed.
-
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate        # macOS / Linux
-   # .venv\Scripts\Activate.ps1     # Windows PowerShell
-   ```
-
-3. Run the first program:
+2. Run the first program:
 
    ```bash
    python3 01-introduction/hello_ai.py
@@ -65,7 +55,7 @@ On Windows, use `python --version` or `py --version`.
 
    On Windows, use `python` or `py` instead of `python3`.
 
-4. When asked, type your name and press **Enter**.
+3. When asked, type your name and press **Enter**.
 
 ### Example output
 
