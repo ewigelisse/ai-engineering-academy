@@ -40,8 +40,13 @@ for invoice in invoices:
     status_counts[status] += 1
     total_received += amount_paid
     total_outstanding += max(invoice["total"] - amount_paid, 0)
+    total_overpayment += max(amount_paid - invoice ["total"], 0)
+    if status == "OVERDUE":
+        overdue_ids.append(invoice["id"])
 
 print(f"Status Counts: {status_counts}")
 print (f"Total Invoiced: {total_invoiced} MKD")
 print (f"Total Received: {total_received} MKD")
 print (f"Total Outstanding: {total_outstanding} MKD")
+print(f"Total Overpayment: {total_overpayment} MKD")
+print(f"Overdue Invoice IDs: {overdue_ids}")
