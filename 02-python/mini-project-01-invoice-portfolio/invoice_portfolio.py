@@ -21,5 +21,9 @@ total_overpayment = 0
 overdue_ids = []
 
 for invoice in invoices:
-    print(invoice["id"])
     total_invoiced += invoice["total"]
+    amount_paid = invoice ["paid"]
+    days_overdue = invoice["days_overdue"]
+    print(f"Invoice ID: {invoice['id']}, Total: {invoice['total']}, Paid: {amount_paid}, Days Overdue: {days_overdue}")
+
+   
