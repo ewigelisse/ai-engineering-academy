@@ -37,3 +37,11 @@ for invoice in invoices:
     else:
         status = "UNPAID"
     print(invoice["id"], status)
+    status_counts[status] += 1
+    total_received += amount_paid
+    total_outstanding += max(invoice["total"] - amount_paid, 0)
+
+print(f"Status Counts: {status_counts}")
+print (f"Total Invoiced: {total_invoiced} MKD")
+print (f"Total Received: {total_received} MKD")
+print (f"Total Outstanding: {total_outstanding} MKD")
