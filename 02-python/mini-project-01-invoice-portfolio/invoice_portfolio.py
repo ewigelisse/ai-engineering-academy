@@ -21,6 +21,20 @@ total_overpayment = 0
 overdue_ids = []
 
 for invoice in invoices:
+    if(
+        "id" not in invoice
+        or "total" not in invoice
+        or "paid" not in invoice
+        or "days_overdue" not in invoice
+        or invoice["id"].strip() == ""
+        or invoice["total"] <= 0
+        or invoice["paid"] < 0
+        or invoice["days_overdue"] < 0
+    ):
+        print(invoice.get("id", "Unknown ID"), "is INVALID")
+        invalid_count += 1
+        continue
+    
     total_invoiced += invoice["total"]
     amount_paid = invoice ["paid"]
     days_overdue = invoice["days_overdue"]
@@ -50,3 +64,4 @@ print (f"Total Received: {total_received} MKD")
 print (f"Total Outstanding: {total_outstanding} MKD")
 print(f"Total Overpayment: {total_overpayment} MKD")
 print(f"Overdue Invoice IDs: {overdue_ids}")
+print(f"Invalid records: {invalid_count}")
