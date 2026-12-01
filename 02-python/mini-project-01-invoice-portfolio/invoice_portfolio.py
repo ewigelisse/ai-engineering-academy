@@ -20,6 +20,9 @@ total_outstanding = 0
 total_overpayment = 0
 overdue_ids = []
 
+if len(invoices) == 0:
+    print("No invoices to process.")
+
 for invoice in invoices:
     if(
         "id" not in invoice
@@ -65,3 +68,4 @@ print (f"Total Outstanding: {total_outstanding} MKD")
 print(f"Total Overpayment: {total_overpayment} MKD")
 print(f"Overdue Invoice IDs: {overdue_ids}")
 print(f"Invalid records: {invalid_count}")
+print(f"Valid records: {len(invoices) - invalid_count}")
