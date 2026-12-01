@@ -1,0 +1,25 @@
+invoices = [
+    {"id": "INV-101", "total": 12000, "paid": 4000, "days_overdue": 8},
+    {"id": "INV-102", "total": 8000,  "paid": 8000, "days_overdue": 0},
+    {"id": "INV-103", "total": 9000,  "paid": 0,    "days_overdue": 0},
+    {"id": "INV-104", "total": 15000, "paid": 5000, "days_overdue": 0},
+    {"id": "INV-105", "total": 7000,  "paid": 9000, "days_overdue": 0},
+    {"id": "INV-106", "total": 10000, "paid": 0,    "days_overdue": 15},
+]
+status_counts = {
+    "PAID": 0,
+    "UNPAID": 0,
+    "OVERPAID": 0,
+    "PARTIALLY_PAID": 0,
+    "OVERDUE": 0
+}
+invalid_count = 0
+total_invoiced = 0
+total_received = 0
+total_outstanding = 0
+total_overpayment = 0
+overdue_ids = []
+
+for invoice in invoices:
+    print(invoice["id"])
+    total_invoiced += invoice["total"]
