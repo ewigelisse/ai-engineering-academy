@@ -41,7 +41,6 @@ for invoice in invoices:
     total_invoiced += invoice["total"]
     amount_paid = invoice ["paid"]
     days_overdue = invoice["days_overdue"]
-    print(f"Invoice ID: {invoice['id']}, Total: {invoice['total']}, Paid: {amount_paid}, Days Overdue: {days_overdue}")
 
     if amount_paid > invoice["total"]:
         status = "OVERPAID"
@@ -53,10 +52,12 @@ for invoice in invoices:
         status = "PARTIALLY_PAID"
     else:
         status = "UNPAID"
-    print(invoice["id"], status)
+    outstanding_amount = max(invoice["total"] - amount_paid, 0)
+    print(f"{invoice['id']}: {status}, Total: {invoice['total']} MKD, Paid: {amount_paid} MKD, Outstanding: {outstanding_amount} MKD, Days Overdue: {days_overdue}")
+
     status_counts[status] += 1
     total_received += amount_paid
-    total_outstanding += max(invoice["total"] - amount_paid, 0)
+    total_outstanding += outstanding_amount
     total_overpayment += max(amount_paid - invoice ["total"], 0)
     if status == "OVERDUE":
         overdue_ids.append(invoice["id"])
@@ -69,3 +70,5 @@ print(f"Total Overpayment: {total_overpayment} MKD")
 print(f"Overdue Invoice IDs: {overdue_ids}")
 print(f"Invalid records: {invalid_count}")
 print(f"Valid records: {len(invoices) - invalid_count}")
+print("Note: Total outstanding is not equal to invoiced minus received ")
+print("because overpayments are not applied to other invoices.")
