@@ -1,0 +1,73 @@
+Invoice Status Assistant v0.1 - Test Evidence
+=============================================
+Program: invoice_status.py
+Run with: python3 invoice_status.py
+The test case name (T1-T7) was entered as the invoice ID.
+
+Summary
+-------
+Case | Total / Paid / Overdue days | Expected status | Actual status   | Remaining | Result
+T1   | 12000 / 12000 / 0           | PAID            | PAID            | 0 MKD     | PASS
+T2   | 12000 / 4000 / 8            | OVERDUE         | OVERDUE         | 8000 MKD  | PASS
+T3   | 12000 / 4000 / 0            | PARTIALLY_PAID  | PARTIALLY_PAID  | 8000 MKD  | PASS
+T4   | 12000 / 0 / 0               | UNPAID          | UNPAID          | 12000 MKD | PASS
+T5   | 12000 / 14000 / 3           | OVERPAID        | OVERPAID        | 0 MKD     | PASS
+T6   | 0 / 0 / 0                   | INVALID         | INVALID (Invalid total amount) | -  | PASS
+T7   | 12000 / -100 / 0            | INVALID         | INVALID (Invalid amount paid)  | -  | PASS
+
+Program output
+--------------
+
+T1
+Invoice ID: T1
+Total amount: 12000 MKD
+Amount paid: 12000 MKD
+Overdue days: 0
+Status: PAID
+Remaining amount: 0 MKD
+
+T2
+Invoice ID: T2
+Total amount: 12000 MKD
+Amount paid: 4000 MKD
+Overdue days: 8
+Status: OVERDUE
+Remaining amount: 8000 MKD
+
+T3
+Invoice ID: T3
+Total amount: 12000 MKD
+Amount paid: 4000 MKD
+Overdue days: 0
+Status: PARTIALLY_PAID
+Remaining amount: 8000 MKD
+
+T4
+Invoice ID: T4
+Total amount: 12000 MKD
+Amount paid: 0 MKD
+Overdue days: 0
+Status: UNPAID
+Remaining amount: 12000 MKD
+
+T5
+Invoice ID: T5
+Total amount: 12000 MKD
+Amount paid: 14000 MKD
+Overdue days: 3
+Status: OVERPAID
+Remaining amount: 0 MKD
+
+T6
+Enter invoice ID: T6
+Enter total amount(MKD): 0
+Already paid(MKD): 0
+Days overdue: 0
+Invalid total amount
+
+T7
+Enter invoice ID: T7
+Enter total amount(MKD): 12000
+Already paid(MKD): -100
+Days overdue: 0
+Invalid amount paid
