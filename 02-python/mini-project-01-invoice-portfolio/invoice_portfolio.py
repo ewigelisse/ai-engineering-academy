@@ -26,4 +26,14 @@ for invoice in invoices:
     days_overdue = invoice["days_overdue"]
     print(f"Invoice ID: {invoice['id']}, Total: {invoice['total']}, Paid: {amount_paid}, Days Overdue: {days_overdue}")
 
-   
+    if amount_paid > invoice["total"]:
+        status = "OVERPAID"
+    elif amount_paid == invoice["total"]:
+        status = "PAID"
+    elif days_overdue > 0:
+        status = "OVERDUE"
+    elif amount_paid > 0:
+        status = "PARTIALLY_PAID"
+    else:
+        status = "UNPAID"
+    print(invoice["id"], status)
