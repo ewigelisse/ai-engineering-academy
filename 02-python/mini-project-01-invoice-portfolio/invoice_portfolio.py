@@ -70,5 +70,6 @@ print(f"Total Overpayment: {total_overpayment} MKD")
 print(f"Overdue Invoice IDs: {overdue_ids}")
 print(f"Invalid records: {invalid_count}")
 print(f"Valid records: {len(invoices) - invalid_count}")
-print("Note: Total outstanding is not equal to invoiced minus received ")
-print("because overpayments are not applied to other invoices.")
+if total_invoiced - total_received != total_outstanding:
+    print("Note: Total outstanding is not equal to invoiced minus received ")
+    print("because overpayments are not applied to other invoices.")
