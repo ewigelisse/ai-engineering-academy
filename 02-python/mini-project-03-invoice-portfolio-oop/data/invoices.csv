@@ -1,0 +1,7 @@
+invoice_id,customer,total_amount,paid_amount,days_overdue
+INV-101,Northwind,12000,12000,0
+INV-102,Delta,8000,3000,12
+INV-103,Atlas,9000,0,5
+INV-104,Novus,15000,0,0
+INV-105,Orion,4500,4500,7
+INV-106,Helios,6800,1800,30
