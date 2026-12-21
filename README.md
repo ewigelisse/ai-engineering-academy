@@ -7,21 +7,29 @@ My workspace and portfolio for the **Eduperia AI Engineering Academy**.
 - **Name:** Muhterem Hoser
 - **Academy:** Eduperia AI Engineering Academy
 - **Program:** 9-month, project-based program
-- **Current session:** Session 01 — Introduction to AI Engineering
-- **Assignment:** Assignment 01 — AI Engineering Workspace Setup
+- **Current session:** Session 06 — NumPy Fundamentals
+- **Latest project:** Mini Project 04 — Invoice Portfolio NumPy Analytics v0.5
 
 ## About this repository
 
 This repository contains my work for the academy. Each session has its own folder.
-Session 01 sets up the development environment and runs a first Python program.
 
 ```
 ai-engineering-academy/
 ├── README.md
 ├── .gitignore
-└── 01-introduction/
-    └── hello_ai.py
+├── 01-introduction/
+│   └── hello_ai.py                              # Session 01: workspace setup
+├── 02-python/
+│   ├── task02-invoice-status/                   # Session 02: one invoice
+│   ├── mini-project-01-invoice-portfolio/       # Session 03: v0.2, list of invoices
+│   ├── mini-project-02-invoice-portfolio/       # Session 04: v0.3, functions, CSV, JSON
+│   └── mini-project-03-invoice-portfolio-oop/   # Session 05: v0.4, classes and unittest
+└── 03-numpy/
+    └── mini-project-04-invoice-numpy-analytics/ # Session 06: v0.5, NumPy analytics
 ```
+
+Each mini project has its own README with run instructions and a `test_evidence.md`.
 
 ## Requirements
 
