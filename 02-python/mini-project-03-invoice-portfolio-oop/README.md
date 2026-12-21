@@ -1,36 +1,27 @@
 # Invoice Portfolio Analyzer v0.4
 
-Session 05 — Mini Project 03 (Python OOP fundamentals)
+Session 05, Mini Project 03: Python OOP.
 
-## 1. Purpose
+In this version I moved the v0.3 code into classes. The CSV input, the JSON report and the results for the fixture are the same as in v0.3. What is new: an invoice checks its own values, a payment can only be made with apply_payment(), and the report is calculated again after the payment.
 
-v0.4 refactors the file-driven v0.3 analyzer into business objects. The CSV/JSON behavior and
-all fixture results stay the same. New in this version: invoices protect their own rules,
-payments go through a validated method, and the report is recomputed after a payment.
+It needs Python 3.11 or newer and only the standard library.
 
-## 2. Requirements
-
-- Python 3.11 or newer
-- Standard library only
-
-## 3. Project structure
+## Files
 
 ```
 mini-project-03-invoice-portfolio-oop/
-├── main.py           # application: arguments, console output, error messages
-├── models.py         # Invoice class
-├── portfolio.py      # InvoicePortfolio class
-├── file_io.py        # CSV -> InvoicePortfolio, report -> JSON
-├── data/
-│   └── invoices.csv  # synthetic fixture (same as v0.3)
-├── outputs/
-│   └── summary.json  # generated report (after payment)
+├── main.py           # arguments, console output, error messages
+├── models.py         # Invoice
+├── portfolio.py      # InvoicePortfolio
+├── file_io.py        # CSV to InvoicePortfolio, report to JSON
+├── data/invoices.csv # same six invoices as v0.3
+├── outputs/summary.json
 └── tests/
-    ├── test_invoice.py     # Invoice behavior and validation
-    └── test_portfolio.py   # portfolio totals, loader and full app
+    ├── test_invoice.py
+    └── test_portfolio.py
 ```
 
-## 4. Class design
+## Classes
 
 ```
 ┌──────────────────────────────┐        contains 0..n      ┌──────────────────────────────┐
@@ -49,58 +40,33 @@ mini-project-03-invoice-portfolio-oop/
 └──────────────────────────────┘
 ```
 
-**Composition, not inheritance:** a portfolio *contains* invoices; it is not a kind of
-invoice. The portfolio keeps its dictionary internal and offers methods to add, find and pay.
+A portfolio contains invoices, it is not a kind of invoice, so I used composition and no inheritance. The portfolio keeps its dictionary private and has methods to add, find and pay invoices.
 
-| Component | Owns | Does not own |
-|---|---|---|
-| `Invoice` | Rules for one invoice: validation, balance, status, payments | Files, other invoices |
-| `InvoicePortfolio` | Unique IDs, lookups, totals, status counts | CSV parsing, user input |
-| `file_io.py` | Turning CSV text into objects; writing JSON | Business rules |
-| `main.py` | Connecting the steps and reporting errors | Calculations |
+Invoice is responsible for one invoice: checking the values, the balance, the status and payments. It doesn't know about files. InvoicePortfolio makes sure the IDs are unique and calculates the totals and status counts, but it doesn't read CSV or ask the user anything. file_io.py turns CSV text into objects and writes JSON, and main.py connects these parts and prints errors.
 
-### Encapsulation
+All fields of Invoice start with an underscore, and they can only be read through properties. If you try `invoice.paid_amount = 0`, `invoice.balance = 0` or `invoice.status = "PAID"`, Python raises AttributeError. Balance and status are calculated every time you read them, so they can't be out of date. apply_payment() checks the amount first and only then changes `_paid_amount`, so a payment that fails leaves the invoice as it was.
 
-- All fields are stored with a leading underscore and exposed through read-only properties.
-  `invoice.paid_amount = 0`, `invoice.balance = 0` or `invoice.status = "PAID"` raise
-  `AttributeError`.
-- `balance` and `status` are computed every time, so they can never be out of date.
-- The only way to change money is `apply_payment(amount)`. It checks everything *before*
-  changing `_paid_amount`, so a failed payment leaves the invoice unchanged.
+## Rules
 
-## 5. Business rules
+- Amounts and days must be int. bool, float, strings and negative numbers are rejected.
+- Invoice ID and customer can't be empty, and an ID can be in the portfolio only once.
+- paid_amount is between 0 and total_amount, days_overdue is 0 or more.
+- Balance is total_amount minus paid_amount. Status is PAID when the balance is 0, otherwise OVERDUE when days_overdue is more than 0, otherwise UNPAID.
+- apply_payment() accepts a positive int that is not larger than the balance. If not, it raises ValueError and nothing changes.
+- An unknown invoice ID raises KeyError.
 
-1. Amounts and days are whole numbers (`int`); `bool`, `float`, strings, negatives are rejected.
-2. Invoice ID and customer must not be empty; IDs are unique in a portfolio.
-3. `0 <= paid_amount <= total_amount`, `days_overdue >= 0`.
-4. `balance = total_amount - paid_amount`.
-5. Status: PAID if balance is 0, else OVERDUE if `days_overdue > 0`, else UNPAID.
-6. `apply_payment(amount)` accepts only a positive `int` that is not larger than the balance.
-7. A failed payment raises `ValueError` and changes nothing.
-8. Totals are always calculated from the current object state.
-
-Unknown invoice IDs raise `KeyError("Unknown invoice_id ...")`.
-
-## 6. How to run
+## How to run
 
 ```bash
 cd 02-python/mini-project-03-invoice-portfolio-oop
 python3 main.py
-```
-
-By default it pays 5,000 MKD on INV-102. Other options:
-
-```bash
-python3 main.py --input data/invoices.csv --output outputs/summary.json --pay-id INV-103 --pay-amount 4000
-```
-
-Run the tests:
-
-```bash
+python3 main.py --pay-id INV-103 --pay-amount 4000
 python3 -m unittest discover -s tests -v
 ```
 
-## 7. Sample output
+Without arguments the program pays 5,000 MKD on INV-102.
+
+## Output
 
 ```text
 Invoice Portfolio Analyzer v0.4
@@ -128,7 +94,7 @@ After payment:
 Report saved to outputs/summary.json
 ```
 
-`outputs/summary.json` after the payment:
+outputs/summary.json after the payment:
 
 ```json
 {
@@ -145,15 +111,10 @@ Report saved to outputs/summary.json
 }
 ```
 
-## 8. Tests
+## Tests
 
-29 unit tests pass and cover all twelve acceptance scenarios (T01–T12). See
-[`test_evidence.md`](test_evidence.md).
+29 unit tests pass and they cover all twelve acceptance scenarios (T01-T12). The details are in [test_evidence.md](test_evidence.md).
 
-## 9. What changed from v0.3
+## Changes from v0.3
 
-- Invoice dictionaries became `Invoice` objects that cannot hold invalid values.
-- The list of invoices became `InvoicePortfolio`, which blocks duplicate IDs and owns the totals.
-- Payments are new: they only go through `apply_payment()`, and failed payments do not change state.
-- The JSON report keeps exactly the same keys as v0.3 (backwards compatible).
-- The business objects are tested without any CSV file.
+The invoice dictionaries are now Invoice objects, and an Invoice with wrong values can't be created. The list became InvoicePortfolio, which blocks duplicate IDs and calculates the totals. Payments are new in this version. The JSON report has the same keys as in v0.3, and I can test the classes without any CSV file.

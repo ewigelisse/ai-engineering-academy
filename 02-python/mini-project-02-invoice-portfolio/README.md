@@ -1,88 +1,55 @@
 # Invoice Portfolio Analyzer v0.3
 
-Session 04 — Mini Project 02 (functions, modules, exceptions and file operations)
+Session 04, Mini Project 02: functions, modules, exceptions and file operations.
 
-## 1. Purpose
+The program reads invoices from a CSV file, checks every row, calculates the balance and status of each invoice and writes a summary to a JSON file. If the file is missing or one row is wrong, it prints what is wrong, exits with code 1 and doesn't write a new report.
 
-A command-line tool that reads a synthetic invoice portfolio from a CSV file, validates every
-row, calculates balances and statuses, summarizes the portfolio and writes a JSON report.
-If the input file is missing or any row is invalid, the program stops with a clear error
-message and exit code 1, and no new report is written.
+It needs Python 3.11 or newer. I only used the standard library (csv, json, pathlib, argparse, unittest).
 
-## 2. Requirements
-
-- Python 3.11 or newer
-- No external libraries (standard library only: `csv`, `json`, `pathlib`, `argparse`, `unittest`)
-
-## 3. Project structure
+## Files
 
 ```
 mini-project-02-invoice-portfolio/
-├── main.py            # application: arguments, error messages, console report
-├── invoice_rules.py   # validation, business rules, portfolio summary (no file access)
-├── file_io.py         # load_invoices() from CSV, save_report() to JSON
-├── data/
-│   └── invoices.csv   # synthetic fixture (6 invoices)
-├── outputs/
-│   └── summary.json   # generated report
-└── tests/
-    └── test_acceptance.py   # acceptance tests T01–T09
+├── main.py            # reads arguments, prints the report and the errors
+├── invoice_rules.py   # validation and business rules, no file access here
+├── file_io.py         # load_invoices() reads the CSV, save_report() writes JSON
+├── data/invoices.csv  # six synthetic invoices
+├── outputs/summary.json
+└── tests/test_acceptance.py
 ```
 
-| Layer | Functions | Responsibility |
-|---|---|---|
-| Validation | `parse_amount()`, `validate_invoice()` | Reject empty, malformed or negative fields |
-| Business rules | `calculate_balance()`, `classify_invoice()` | Result for one invoice |
-| Portfolio logic | `summarize_invoices()` and helpers | Totals and status counts |
-| Input/output | `load_invoices()`, `save_report()` | Read CSV, write JSON |
-| Application | `main()` | Connect the steps and show feedback |
+invoice_rules.py has parse_amount() and validate_invoice() for checking the values, calculate_balance() and classify_invoice() for one invoice, and summarize_invoices() for the totals. Because this module doesn't open any files, I can test the rules with plain dictionaries.
 
-## 4. How to run
+## How to run
 
 ```bash
 cd 02-python/mini-project-02-invoice-portfolio
 python3 main.py
-```
-
-Optional arguments:
-
-```bash
 python3 main.py --input data/invoices.csv --output outputs/summary.json
-```
-
-Run the tests:
-
-```bash
 python3 -m unittest discover -s tests -v
 ```
 
-## 5. Validation rules
+## Rules
+
+The header must be exactly `invoice_id,customer,total_amount,paid_amount,days_overdue`. In every row:
 
 | Column | Rule |
 |---|---|
-| header | Must be exactly `invoice_id,customer,total_amount,paid_amount,days_overdue` |
-| `invoice_id` | Not empty; unique in the file |
-| `customer` | Not empty |
-| `total_amount` | Whole number, >= 0 |
-| `paid_amount` | Whole number, >= 0, <= `total_amount` |
-| `days_overdue` | Whole number, >= 0 |
+| invoice_id | not empty, unique in the file |
+| customer | not empty |
+| total_amount | whole number, 0 or more |
+| paid_amount | whole number, 0 or more, not more than total_amount |
+| days_overdue | whole number, 0 or more |
 
-Error messages include the invoice ID and the CSV row number, for example:
+The error message shows the invoice ID and the row number, for example:
 
 ```
 Error: invalid input file: Error validating invoice INV-2 (row 3): Invalid total_amount: '12.5'
 ```
 
-## 6. Business rules
+The balance is total_amount minus paid_amount. An invoice with balance 0 is PAID, even if days_overdue is more than 0. Otherwise it is OVERDUE when days_overdue is more than 0, and UNPAID when it is 0. Overdue outstanding is the sum of the balances of the OVERDUE invoices. All totals come from the file when the program runs, nothing is typed into the code.
 
-1. Balance = `total_amount - paid_amount`
-2. Balance 0 → **PAID** (even when `days_overdue > 0`)
-3. Otherwise `days_overdue > 0` → **OVERDUE**
-4. Otherwise → **UNPAID**
-5. Overdue outstanding = sum of balances of OVERDUE invoices
-6. All totals are calculated from the file at runtime; nothing is hardcoded.
-
-## 7. Sample output
+## Output
 
 ```text
 Invoice Portfolio Analyzer v0.3
@@ -103,7 +70,7 @@ Status counts:       PAID 2, OVERDUE 3, UNPAID 1
 Report saved to outputs/summary.json
 ```
 
-`outputs/summary.json`:
+outputs/summary.json:
 
 ```json
 {
@@ -120,16 +87,10 @@ Report saved to outputs/summary.json
 }
 ```
 
-## 8. Test results
+## Tests
 
-All nine acceptance tests pass (10 unittest cases, T08 is split into duplicate ID and missing
-header). Details are in [`test_evidence.md`](test_evidence.md).
+All nine acceptance tests pass. There are 10 unittest cases because I split T08 into a duplicate ID test and a missing header test. The results are in [test_evidence.md](test_evidence.md).
 
-## 9. Reflection: what improved from v0.2
+## Changes from v0.2
 
-- The invoices are no longer hardcoded in the script; they come from a CSV file.
-- Logic is split into small functions and three modules, so the rules can be tested without files.
-- Invalid data now stops the run with a precise message (row number + invoice ID) instead of
-  being silently skipped, so the report can never show misleading totals.
-- The summary is exported as JSON, which later tools (APIs, dashboards) can read.
-- Tests are automated with `unittest` instead of being checked by hand.
+In v0.2 the invoices were written in the code. Now they come from a CSV file, and the code is split into small functions in three modules. v0.2 skipped invalid invoices and still printed totals. v0.3 stops at the first bad row and says where it is, so the report never shows wrong numbers. The summary is also saved as JSON now, and the tests run with unittest instead of me checking them by hand.
