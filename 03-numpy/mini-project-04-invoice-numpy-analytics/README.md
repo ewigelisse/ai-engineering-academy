@@ -1,53 +1,50 @@
 # Invoice Portfolio NumPy Analytics v0.5
 
-Session 06 — Mini Project 04 (NumPy fundamentals)
+Session 06, Mini Project 04: NumPy.
 
-## 1. Problem
+In v0.4 the totals were calculated with Python loops over the Invoice objects. In this version I added a NumPy module. It puts the values of the invoices into arrays and calculates the balances, statuses, overdue invoices, mean, median and a ranking without loops. Checking the values and making payments is still the job of the v0.4 classes.
 
-v0.4 calculated portfolio totals with Python loops over `Invoice` objects. v0.5 adds a
-NumPy reporting layer: it turns the validated invoices into aligned arrays and computes
-balances, statuses, overdue masks, statistics and a ranking with vectorized operations.
-Validation and payments still belong to the v0.4 business classes.
-
-## 2. Setup
+## Setup
 
 ```bash
 cd ai-engineering-academy
-python3 -m venv .venv            # only once
+python3 -m venv .venv            # only the first time
 source .venv/bin/activate        # Windows: .venv\Scripts\Activate.ps1
 pip install -r 03-numpy/mini-project-04-invoice-numpy-analytics/requirements.txt
 python -c "import numpy as np; print(np.__version__)"
 ```
 
-Tested with Python 3.13 and NumPy 2.5.
+I tested it with Python 3.13 and NumPy 2.5.
 
-## 3. Commands
+## How to run
 
 ```bash
 cd 03-numpy/mini-project-04-invoice-numpy-analytics
-python main.py                                         # pays 5,000 MKD on INV-102
-python main.py --pay-id INV-103 --pay-amount 4000      # another payment
-python -m unittest discover -s tests -v                # run all tests
+python main.py
+python main.py --pay-id INV-103 --pay-amount 4000
+python -m unittest discover -s tests -v
 ```
 
-## 4. Architecture
+Without arguments the program pays 5,000 MKD on INV-102.
+
+## Files
 
 ```
 mini-project-04-invoice-numpy-analytics/
-├── main.py              # CLI: load -> analyze -> pay -> analyze again -> export JSON
-├── models.py            # Invoice (from v0.4, unchanged)
-├── portfolio.py         # InvoicePortfolio (from v0.4, unchanged)
-├── file_io.py           # CSV -> InvoicePortfolio, JSON export (from v0.4, unchanged)
-├── numpy_analytics.py   # NEW: NumPy calculations
-├── data/invoices.csv    # synthetic fixture (same six invoices)
+├── main.py              # load, analyze, pay, analyze again, save JSON
+├── models.py            # Invoice, same as v0.4
+├── portfolio.py         # InvoicePortfolio, same as v0.4
+├── file_io.py           # CSV and JSON, same as v0.4
+├── numpy_analytics.py   # new: the NumPy calculations
+├── data/invoices.csv    # the same six invoices
 ├── outputs/analytics_report.json
 ├── tests/
 │   ├── test_models.py           # Invoice tests from v0.4
-│   └── test_numpy_analytics.py  # acceptance tests T01–T12
+│   └── test_numpy_analytics.py  # tests for T01-T12
 └── requirements.txt
 ```
 
-Flow:
+The flow:
 
 ```
 CSV ──load_portfolio──▶ InvoicePortfolio ──invoices()──▶ build_arrays() ──▶ int64 arrays
@@ -58,34 +55,34 @@ CSV ──load_portfolio──▶ InvoicePortfolio ──invoices()──▶ bui
                                                             summarize_portfolio() ─▶ JSON
 ```
 
-## 5. NumPy functions
+## The NumPy functions
 
 | Function | What it does |
 |---|---|
-| `build_arrays(invoices)` | Aligned arrays `invoice_ids`, `customers`, `total`, `paid`, `days` (`int64` for numbers); checks all have the same shape |
-| `calculate_balances(total, paid)` | `total - paid` element-wise |
-| `classify_statuses(balance, days)` | Nested `np.where`: PAID → OVERDUE → UNPAID |
-| `overdue_mask(balance, days)` | `(balance > 0) & (days > 0)` |
-| `rank_by_outstanding(ids, balance)` | `np.lexsort((ids, -balance))`: highest balance first, ties by ID |
-| `summarize_portfolio(invoices)` | All metrics as plain Python `int` / `float` / `None` |
+| build_arrays(invoices) | makes the arrays invoice_ids, customers, total, paid and days (numbers as int64) and checks that they have the same length |
+| calculate_balances(total, paid) | total - paid for every invoice |
+| classify_statuses(balance, days) | nested np.where: PAID, then OVERDUE, then UNPAID |
+| overdue_mask(balance, days) | (balance > 0) & (days > 0) |
+| rank_by_outstanding(ids, balance) | np.lexsort((ids, -balance)): highest balance first, same balance sorted by ID |
+| summarize_portfolio(invoices) | all results as normal Python int, float or None |
 
-## 6. Design decisions
+## Decisions
 
-- **Objects own the rules, arrays only report.** Arrays are rebuilt from the `Invoice` objects
-  every time. A payment never edits an array; it goes through `Invoice.apply_payment()`, and
-  then the arrays are built again. The analytics module never changes an invoice.
-- **Exact money.** Amounts stay `int64` whole MKD. Only the mean and median are floats, and they
-  are only used for display.
-- **Order is preserved.** All arrays come from the same list in one pass, so position `i` is the
-  same invoice in every array. A shape check raises an error if they ever differ.
-- **No NaN for an empty portfolio.** An empty list returns zeros and `None` for mean/median
-  instead of calling `mean()` on an empty array.
-- **JSON-safe.** Every NumPy scalar is converted with `int()`, `float()` or `str()` before export.
-- **Deterministic ranking.** `lexsort` with the invoice ID as a second key gives the same order
-  on every run, even when balances are equal.
-- Loops are only used to read values from objects and to build output dictionaries.
+The arrays are only for the report. A payment never changes an array. It goes through Invoice.apply_payment(), and after that I build the arrays again from the objects. The analytics module never changes an invoice.
 
-## 7. Sample output
+Money stays in whole MKD as int64. Only the mean and the median are floats, and I use them just for display.
+
+All arrays are made from the same list in one pass, so position i is the same invoice in every array. If the lengths are ever different, build_arrays() raises an error.
+
+An empty portfolio gives zeros, and None for mean and median. I don't call mean() on an empty array, because that gives NaN.
+
+json.dump can't write NumPy numbers, so I convert them with int(), float() or str() before saving.
+
+With lexsort and the invoice ID as the second key, the ranking is the same on every run, also when two invoices have the same balance.
+
+I only use loops to read values from the objects and to build the dictionaries for the output.
+
+## Output
 
 ```text
 Invoice Portfolio NumPy Analytics v0.5
@@ -136,9 +133,8 @@ After payment:
 Report saved to outputs/analytics_report.json
 ```
 
-The JSON report contains `before_payment`, `payment` and `after_payment`.
+The JSON report has three parts: before_payment, payment and after_payment.
 
-## 8. Tests
+## Tests
 
-29 tests pass: 15 `Invoice` tests from v0.4 and 14 analytics tests that cover T01–T12.
-See [`test_evidence.md`](test_evidence.md).
+29 tests pass. 15 of them are the Invoice tests from v0.4, and 14 are new tests that cover T01-T12. The details are in [test_evidence.md](test_evidence.md).
