@@ -1,0 +1,12 @@
+{
+  "invoice_count": 6,
+  "total_invoiced_mkd": 55300,
+  "total_paid_mkd": 21300,
+  "total_outstanding_mkd": 34000,
+  "overdue_outstanding_mkd": 19000,
+  "status_counts": {
+    "PAID": 2,
+    "OVERDUE": 3,
+    "UNPAID": 1
+  }
+}
