@@ -1,18 +1,19 @@
 def parse_amount(value, field_name):
     try:
         amount = int(value)
-    except ValueError:
-        raise ValueError(f"Invalid {field_name}: {value!r}")
-    except TypeError: 
-        raise ValueError(f"Invalid type for {field_name}: {value!r}. Must be a number.")
+    except ValueError as exc:
+        raise ValueError(f"Invalid {field_name}: {value!r}") from exc
+    except TypeError as exc:
+        raise ValueError(f"Invalid type for {field_name}: {value!r}. Must be a number.") from exc
     if amount < 0:
         raise ValueError(f"{field_name} cannot be negative")
     return amount
 
 def validate_invoice(row):
-    if row["invoice_id"].strip() == "":
+    # A short CSV row gives None for missing columns, so check that too.
+    if row["invoice_id"] is None or row["invoice_id"].strip() == "":
         raise ValueError("invoice_id cannot be empty")
-    if row["customer"].strip() == "":
+    if row["customer"] is None or row["customer"].strip() == "":
         raise ValueError("customer cannot be empty")
 
     total = parse_amount(row["total_amount"], "total_amount")

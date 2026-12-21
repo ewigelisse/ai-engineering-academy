@@ -27,4 +27,4 @@ def save_report(report, file_path):
     output_path = Path(file_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open(mode='w', encoding='utf-8') as jsonfile:
-        json.dump(report, jsonfile, indent=4)
+        json.dump(report, jsonfile, indent=2, ensure_ascii=False)
