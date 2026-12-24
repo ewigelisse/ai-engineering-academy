@@ -1,0 +1,5 @@
+source_row,invoice_id,customer,total_mkd,paid_mkd,overdue_days,reason
+8,INV-103,Atlas,9000,0,5,duplicate invoice_id
+9,INV-107,Vega,,0,3,missing total_mkd
+10,INV-108,Lumen,5000,6000,0,paid_mkd exceeds total_mkd
+11,INV-109,Cobalt,not_a_number,0,2,invalid total_mkd
