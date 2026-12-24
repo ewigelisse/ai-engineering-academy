@@ -1,0 +1,50 @@
+{
+  "source_file": "invoices_raw.csv",
+  "data_quality": {
+    "raw_rows": 10,
+    "valid_rows": 6,
+    "rejected_rows": 4,
+    "rejection_reasons": {
+      "duplicate invoice_id": 1,
+      "invalid total_mkd": 1,
+      "missing total_mkd": 1,
+      "paid_mkd exceeds total_mkd": 1
+    }
+  },
+  "portfolio": {
+    "invoice_count": 6,
+    "total_invoiced_mkd": 55300,
+    "total_paid_mkd": 21300,
+    "total_outstanding_mkd": 34000,
+    "overdue_outstanding_mkd": 19000,
+    "status_counts": {
+      "PAID": 2,
+      "OVERDUE": 3,
+      "UNPAID": 1
+    },
+    "average_outstanding_mkd": 5666.67,
+    "median_outstanding_mkd": 5000.0,
+    "overdue_invoice_ids": [
+      "INV-102",
+      "INV-103",
+      "INV-106"
+    ],
+    "top_outstanding": [
+      {
+        "invoice_id": "INV-104",
+        "customer": "Novus",
+        "outstanding_mkd": 15000
+      },
+      {
+        "invoice_id": "INV-103",
+        "customer": "Atlas",
+        "outstanding_mkd": 9000
+      },
+      {
+        "invoice_id": "INV-102",
+        "customer": "Delta",
+        "outstanding_mkd": 5000
+      }
+    ]
+  }
+}
